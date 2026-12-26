@@ -12,7 +12,7 @@ if (!settings) {
     process.exit(1);
 }
 
-const VERSION = '3.0.0';
+const VERSION = '3.1.0';
 
 // Saved settings override env defaults
 const savedPrefixes = parsePrefixes(getSetting('prefixes', null));
@@ -161,7 +161,7 @@ console.log('✅ CONFIGURATION LOADED');
 console.log(`🤖 Bot: ${config.botName}`);
 console.log(`📦 Version: ${config.version} (${config.library})`);
 console.log(`🔑 Session: ${config.sessionId ? 'Present ✅' : config.pairingNumber ? 'Pairing Mode 📱' : 'Terminal pairing'}`);
-console.log(`📱 Owner: ${config.ownerNumber || 'not set'}`);
+console.log('📱 Owner: linked number (read from the paired session)');
 console.log(`🔤 Prefix: ${config.prefixes.length ? config.prefixes.join(', ') : 'none'}`);
 console.log(`⏰ Timezone: ${config.timeZone}`);
 console.log(`🌐 Mode: ${config.commandMode}`);

@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.1.0
+
+- **View-once like AMON-XMD:** the watcher now uses `handleViewOnce` from AMON-BAILEYS. It catches view-once photos, videos and voice notes in DMs and groups, recovers media without keys from the sender copy, and sends the note + media to the owner DM (the linked number). `.vv` and `.vv2` also use the saved sender copy as a fallback.
+- **Antiviewonce in all chats:** `.antiviewonce on|off` is now a global owner setting saved in `data/settings.json`. It works in DMs and groups (no longer group-only or admin-only). Aliases: `antivv`, `autovv`, `avv`.
+- **Owner is the linked number:** `lib/isOwner.js` now reads the owner from the paired session number (`sock.user`), like AMON-XMD. `OWNER_NUMBER` is no longer used to grant owner access. Sudo users still work with `.sudo`; strict owner commands accept only the linked number.
+- **Plugin folders like AMON-XMD:** all plugins are sorted into category folders under `plugins/` (`Owner`, `Group`, `General`, `Tools`, `Downloader`, `AI`, `Settings`-style folders, and so on). Owner commands live in `plugins/Owner/`. The loader reads subfolders, and the watcher reloads changed files inside subfolders.
+- New `.ownermenu` command lists the owner commands.
+- `.delplugin` now finds plugins in all subfolders. `.owner` shows the linked number.
+- Version bumped to 3.1.0.
+
 ## 3.0.0
 
 Rebuilt REAPER-XMD on the same engine as AMON-XMD. Repo moved to `amondev254/REAPER-XMD`.

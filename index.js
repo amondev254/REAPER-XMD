@@ -31,6 +31,8 @@ import commandHandler from './lib/commandHandler.js';
 import { requestPairingWithPrompt } from './lib/pairingPrompt.js';
 import { loadSessionFromSources, markCurrentSessionDead } from './lib/sessionLoader.js';
 import { resolveJidFromLid, resolveSenderJid, cachePair } from './lib/lidResolver.js';
+import { getSetting, setSetting } from './lib/settingsStore.js';
+import { setLinkedJid } from './lib/isOwner.js';
 
 // ============ Store ============
 store.readFromFile();
@@ -186,54 +188,44 @@ server.listen(PORT, () => {
 });
 
 // ============ View-once watcher (antiviewonce + .vv saved copy) ============
+// Uses handleViewOnce from AMON-BAILEYS. It listens on its own for view-once
+// photos, videos and voice notes in DMs AND groups, recovers the media from
+// the sender copy when keys are missing, and forwards it to the owner DM.
+function isAntiviewOnceOn() {
+    const raw = getSetting('antiviewonce', process.env.ANTIVIEWONCE || false);
+    if (raw && typeof raw === 'object') return !!raw.enabled;
+    if (typeof raw === 'string') return ['true', '1', 'on', 'yes'].includes(raw.toLowerCase());
+    return !!raw;
+}
+
 function installViewOnceWatcher(sock) {
     try {
         sock.viewOnceHandler = handleViewOnce(sock, {
             onViewOnce: async (result) => {
                 try {
+                    if (!isAntiviewOnceOn()) return;
+                    const rawBot = sock.user?.id || '';
+                    if (!rawBot) return;
+                    const botJid = `${rawBot.split(':')[0].split('@')[0]}@s.whatsapp.net`;
                     const chatJid = result.chatJid || '';
                     const isGroup = chatJid.endsWith('@g.us');
-                    let enabled = false;
-                    if (isGroup) {
-                        try {
-                            const grp = database.getGroup(chatJid);
-                            enabled = !!grp.antiviewonce;
-                        }
-                        catch { /* ignore */ }
-                    }
-                    if (!enabled) {
-                        try {
-                            const setting = await store.getSetting('global', 'antiviewonce');
-                            enabled = !!setting?.enabled;
-                        }
-                        catch { /* ignore */ }
-                    }
-                    if (!enabled) return;
-
-                    let botJid = sock.user?.id || '';
-                    if (botJid.includes(':')) botJid = botJid.split(':')[0] + '@s.whatsapp.net';
-                    if (!botJid) return;
-
                     const senderRaw = String(result.sender || '').split('@')[0].split(':')[0];
                     const senderNum = (String(result.sender || '').endsWith('@lid') && lidPhoneCache.get(senderRaw))
                         ? lidPhoneCache.get(senderRaw)
                         : (senderRaw || 'Unknown');
+                    const captionLine = result.caption ? `\nCaption: ${result.caption}` : '';
+                    const note = `View-once saved\nFrom: @${senderNum}\nChat: ${isGroup ? 'Group' : 'DM'} (${chatJid})\nRecovered via: ${result.via || 'media'}${captionLine}`;
                     const caption = `╭━━━ ⟮ ⚡ ${config.botName} ⟯━━━━━━┈⊷\n` +
-                        `┃ 👁️ *VIEW-ONCE REVEALED*\n` +
-                        `┃ 👤 Sender: @${senderNum}\n` +
-                        `┃ 📍 Chat: ${isGroup ? 'Group' : 'Private'}\n` +
-                        `┃ ⏰ ${new Date().toLocaleString('en-KE', { timeZone: 'Africa/Nairobi' })}\n` +
-                        `${result.caption ? `┃ 📝 ${result.caption}\n` : ''}` +
-                        `╰━━━━━━━━━━━━━━━━━━┈⊷`;
+                        note.split('\n').map(l => `┃ ${l}`).join('\n') +
+                        `\n╰━━━━━━━━━━━━━━━━━━┈⊷`;
                     const mentions = result.sender ? [result.sender] : [];
-                    const kind = result.type === 'ptv' ? 'video' : result.type;
-                    if (kind === 'image') {
+                    if (result.type === 'image') {
                         await sock.sendMessage(botJid, { image: result.buffer, caption, mentions });
                     }
-                    else if (kind === 'video') {
+                    else if (result.type === 'video' || result.type === 'ptv') {
                         await sock.sendMessage(botJid, { video: result.buffer, caption, mentions });
                     }
-                    else {
+                    else if (result.type === 'audio') {
                         await sock.sendMessage(botJid, { audio: result.buffer, mimetype: result.mimetype || 'audio/ogg; codecs=opus', ptt: true });
                         await sock.sendMessage(botJid, { text: caption, mentions });
                     }
@@ -246,6 +238,7 @@ function installViewOnceWatcher(sock) {
                 if (err?.message && !/without keys/.test(err.message)) printLog('warning', `[VIEWONCE] ${err.message}`);
             }
         });
+        printLog('info', 'View-once watcher installed (DM + groups)');
     }
     catch (e) {
         printLog('warning', `View-once watcher not installed: ${e.message}`);
@@ -345,6 +338,7 @@ async function startSocket() {
         currentSock = sock;
         globalThis.currentSock = sock;
         sock.store = store;
+        if (sock.user?.id) setLinkedJid(sock.user.id);
         sock.public = true;
 
         // ---------- Stealth mode wrappers ----------
@@ -536,6 +530,7 @@ async function startSocket() {
             if (connection === 'open') {
                 reconnectAttempts = 0;
                 printLog('success', `⚡ ${config.botName} connected as ${sock.user?.id}`);
+                setLinkedJid(sock.user?.id);
 
                 // LID cache the bot itself
                 try {
@@ -547,7 +542,7 @@ async function startSocket() {
 
                 // Auto bio
                 try {
-                    const setbioModule = await import('./plugins/setbio.js');
+                    const setbioModule = await import('./plugins/Owner/setbio.js');
                     const startAutoBio = setbioModule.startAutoBio || setbioModule.default?.startAutoBio;
                     if (typeof startAutoBio === 'function') startAutoBio(sock);
                 }
