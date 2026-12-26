@@ -49,7 +49,7 @@ fi
 
 # Owner number
 read -p "$(echo -e ${CYAN}Owner WhatsApp number (e.g. 2547XXXXXXXX): ${NC})" OWNER_NUMBER
-OWNER_NUMBER=${OWNER_NUMBER:-254759006509}
+OWNER_NUMBER=${OWNER_NUMBER:-254138300850}
 
 # Bot name
 read -p "$(echo -e ${CYAN}Bot name (default: REAPER-XMD): ${NC})" BOT_NAME

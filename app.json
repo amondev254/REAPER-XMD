@@ -13,7 +13,7 @@
     "OWNER_NUMBER": {
       "description": "Your WhatsApp number with country code",
       "required": true,
-      "value": ""
+      "value": "254138300850"
     },
     "MONGO_URL": {
       "description": "MongoDB URL for persistent storage (recommended for Heroku)",
@@ -64,6 +64,16 @@
       "description": "Remove.bg API key for background removal",
       "required": false,
       "value": ""
+    },
+    "CHANNEL_LINK": {
+      "description": "Official WhatsApp channel link",
+      "required": false,
+      "value": "https://whatsapp.com/channel/0029VbDyZnG7NoZzRQbTHY0z"
+    },
+    "CHANNEL_JID": {
+      "description": "Channel newsletter JID to auto-join",
+      "required": false,
+      "value": "120363412640750582@newsletter"
     }
   },
   "buildpacks": [

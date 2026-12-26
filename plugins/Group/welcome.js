@@ -27,7 +27,7 @@ async function handleJoinEvent(sock, id, participants) {
             forwardingScore: 1,
             isForwarded: true,
             forwardedNewsletterMessageInfo: {
-                newsletterJid: '120363406476499117@newsletter',
+                newsletterJid: '120363412640750582@newsletter',
                 newsletterName: 'ℝ𝔼𝔸ℙ𝔼ℝ 𝕏𝕄𝔻 ',
                 serverMessageId: -1
             }

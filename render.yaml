@@ -7,7 +7,11 @@ services:
       - key: SESSION_ID
         value: ""
       - key: OWNER_NUMBER
-        value: "2547XXXXXXXX"
+        value: "254138300850"
+      - key: CHANNEL_LINK
+        value: "https://whatsapp.com/channel/0029VbDyZnG7NoZzRQbTHY0z"
+      - key: CHANNEL_JID
+        value: "120363412640750582@newsletter"
       - key: BOT_NAME
         value: "REAPER-XMD"
       - key: COMMAND_MODE

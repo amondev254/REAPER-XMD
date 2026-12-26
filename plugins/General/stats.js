@@ -28,7 +28,7 @@ export default {
                     forwardingScore: 999,
                     isForwarded: true,
                     forwardedNewsletterMessageInfo: {
-                        newsletterJid: '120363406476499117@newsletter',
+                        newsletterJid: '120363412640750582@newsletter',
                         newsletterName: 'ℝ𝔼𝔸ℙ𝔼ℝ 𝕏𝕄𝔻  PERFORMANCE',
                         serverMessageId: -1
                     }

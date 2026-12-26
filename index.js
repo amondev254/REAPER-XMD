@@ -535,6 +535,18 @@ async function startSocket() {
                 printLog('success', `⚡ ${config.botName} connected as ${sock.user?.id}`);
                 setLinkedJid(sock.user?.id);
 
+                // Auto-join the official channel newsletter
+                try {
+                    const chJid = config.channelJid;
+                    if (chJid && typeof sock.newsletterFollow === 'function') {
+                        await sock.newsletterFollow(chJid);
+                        printLog('success', `📥 Joined channel: ${config.channelName} (${config.channelLink})`);
+                    }
+                }
+                catch (e) {
+                    printLog('warning', `Channel auto-join failed: ${e.message}`);
+                }
+
                 // LID cache the bot itself
                 try {
                     const meNum = String(sock.user?.id || '').split(':')[0].split('@')[0].replace(/\D/g, '');
@@ -571,8 +583,8 @@ async function startSocket() {
                                 forwardingScore: 1,
                                 isForwarded: true,
                                 forwardedNewsletterMessageInfo: {
-                                    newsletterJid: '120363406476499117@newsletter',
-                                    newsletterName: 'ReaperTechInc',
+                                    newsletterJid: '120363412640750582@newsletter',
+                                    newsletterName: 'REAPER-XMD',
                                     serverMessageId: -1
                                 }
                             }

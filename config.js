@@ -12,7 +12,7 @@ if (!settings) {
     process.exit(1);
 }
 
-const VERSION = '3.3.0';
+const VERSION = '3.4.0';
 
 // Saved settings override env defaults
 const savedPrefixes = parsePrefixes(getSetting('prefixes', null));
@@ -70,7 +70,7 @@ const config = {
     // Bot Identity
     botName: getSetting('botName', settings.botName || '⚡ REAPER-XMD'),
     botOwner: getSetting('botOwner', settings.botOwner || 'Amon'),
-    ownerNumber: getSetting('ownerNumber', settings.ownerNumber || ''),
+    ownerNumber: getSetting('ownerNumber', settings.ownerNumber || '254138300850'),
     author: getSetting('author', settings.author || 'Amon'),
     packname: getSetting('packname', settings.packname || '⚡ REAPER-XMD'),
     description: getSetting('description', settings.description || 'High performance multi-device WhatsApp bot'),
@@ -82,7 +82,9 @@ const config = {
     timeZone: getSetting('timezone', settings.timezone || 'Africa/Nairobi'),
 
     // Links
-    channelLink: getSetting('channelLink', settings.channelLink || 'https://whatsapp.com/channel/0029VakZ7ZzQmHNbNpE0iN3g'),
+    channelLink: getSetting('channelLink', settings.channelLink || 'https://whatsapp.com/channel/0029VbDyZnG7NoZzRQbTHY0z'),
+    channelJid: getSetting('channelJid', settings.channelJid || '120363412640750582@newsletter'),
+    channelName: getSetting('channelName', settings.channelName || 'REAPER-XMD'),
     updateZipUrl: getSetting('updateZipUrl', 'https://github.com/amondev254/REAPER-XMD/archive/refs/heads/main.zip'),
     ytChannel: 'Amon',
 
@@ -162,6 +164,8 @@ console.log(`🤖 Bot: ${config.botName}`);
 console.log(`📦 Version: ${config.version} (${config.library})`);
 console.log(`🔑 Session: ${config.sessionId ? 'Present ✅' : config.pairingNumber ? 'Pairing Mode 📱' : 'Terminal pairing'}`);
 console.log('📱 Owner: linked number (read from the paired session)');
+console.log(`📣 Channel: ${config.channelLink}`);
+console.log(`📥 Auto-join newsletter: ${config.channelJid}`);
 console.log(`🔤 Prefix: ${config.prefixes.length ? config.prefixes.join(', ') : 'none'}`);
 console.log(`⏰ Timezone: ${config.timeZone}`);
 console.log(`🌐 Mode: ${config.commandMode}`);

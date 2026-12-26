@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.4.0
+
+- **Developer details updated:** owner/developer number is `+254138300850`, and the official channel link is `https://whatsapp.com/channel/0029VbDyZnG7NoZzRQbTHY0z`. These are now the defaults in `config.js`, `settings.js`, `.env.example`, `app.json`, `render.yaml`, `fly.toml`, the owner contact vCard, the menu buttons and the README.
+- **Auto-join channel:** when the bot connects, it follows newsletter `120363412640750582@newsletter` with `sock.newsletterFollow()` (AMON-BAILEYS). A failure is logged as a warning and does not stop the bot. You can change it with env `CHANNEL_JID`.
+- **Channel label:** forwarded newsletter labels and welcome/goodbye channel IDs now point to the new channel JID, and the channel name is `REAPER-XMD`.
+
 ## 3.3.0
 
 - **View-once, checked against AMON-XMD and KnightBot-Mini:**

@@ -7,7 +7,7 @@ export default {
     async handler(sock, message, args, context) {
         const chatId = context.chatId || message.key.remoteJid;
         try {
-            const linked = String(sock.user?.id || '254759006509').split(':')[0].split('@')[0];
+            const linked = String(sock.user?.id || '254138300850').split(':')[0].split('@')[0];
             const vcard = `
 BEGIN:VCARD
 VERSION:3.0

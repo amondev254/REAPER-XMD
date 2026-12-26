@@ -1,7 +1,7 @@
 <div align="center">
   <img src="reaper-xmd.jpg" width="240" alt="REAPER-XMD" />
 
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=42&pause=1200&color=F59E0B&center=true&vCenter=true&width=520&height=90&lines=REAPER-XMD;V3.3.0" alt="REAPER-XMD" />
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=42&pause=1200&color=F59E0B&center=true&vCenter=true&width=520&height=90&lines=REAPER-XMD;V3.4.0" alt="REAPER-XMD" />
 
   <sub><b>WHATSAPP BOT</b> &nbsp;•&nbsp; KENYA 🇰🇪 &nbsp;•&nbsp; POWERED BY AMON-BAILEYS</sub>
 
@@ -102,6 +102,9 @@ Plugins are sorted like AMON-XMD. Owner commands are in `plugins/Owner/`; the re
 
 ### 🔗 Links
 
+- 👤 **Developer:** +254138300850 (WhatsApp)
+- 📣 **Channel:** https://whatsapp.com/channel/0029VbDyZnG7NoZzRQbTHY0z
+- 📥 **Auto-join:** the bot joins channel `120363412640750582@newsletter` when it connects.
 - 📦 **Bot:** https://github.com/amondev254/REAPER-XMD
 - 🧩 **Library:** https://github.com/amondev254/amon-baileys
 - 📋 **Changelog:** [CHANGELOG.md](CHANGELOG.md)

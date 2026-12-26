@@ -46,7 +46,7 @@ export default {
  *                                                                           *
  *  🌐  GitHub   : https://github.com/GlobalTechInfo                         *
  *  ▶️  YouTube  : https://youtube.com/@GlobalTechInfo                       *
- *  💬  WhatsApp : https://whatsapp.com/channel/0029VagJIAr3bbVBCpEkAM07     *
+ *  💬  WhatsApp : https://whatsapp.com/channel/0029VbDyZnG7NoZzRQbTHY0z     *
  *                                                                           *
  *    © 2026 GlobalTechInfo. All rights reserved.                            *
  *                                                                           *
