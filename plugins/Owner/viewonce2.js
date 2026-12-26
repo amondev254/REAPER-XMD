@@ -1,5 +1,5 @@
 import config from '../../config.js';
-import { downloadQuotedViewOnce, sendViewOnce } from '../../lib/viewOnce.js';
+import { downloadQuotedViewOnce, sendViewOnce, senderNumber } from '../../lib/viewOnce.js';
 
 function box(title, body) {
     const lines = String(body).split('\n').map(l => l.startsWith('┃') || l.startsWith('▸') ? l : `▸ ${l}`).join('\n');
@@ -31,26 +31,12 @@ export default {
 
             let { buffer, kind, media, quotedSender } = await downloadQuotedViewOnce(sock, message);
             if (!buffer) {
-                // Last chance: the saved sender copy kept by handleViewOnce
-                try {
-                    const copy = sock.viewOnceHandler?.downloadSenderCopy
-                        ? await sock.viewOnceHandler.downloadSenderCopy(quotedSender || '', kind)
-                        : null;
-                    if (copy?.buffer?.length) {
-                        buffer = copy.buffer;
-                        media = { ...(media || {}), mimetype: copy.mimetype || media?.mimetype };
-                        kind = copy.type === 'ptv' ? 'video' : (copy.type || kind);
-                    }
-                }
-                catch { /* ignore */ }
-            }
-            if (!buffer) {
                 return await sock.sendMessage(chatId, {
                     text: box('VIEW ONCE 2', 'Could not download this view-once.\n▸ Reply to the view-once quickly, or turn .antiviewonce ON before one is sent.')
                 }, { quoted: message });
             }
 
-            const senderNum = String(quotedSender || '').split('@')[0].split(':')[0] || 'Unknown';
+            const senderNum = senderNumber(quotedSender, sock);
             const caption = box('VIEW ONCE RETRIEVED', `▸ Sender: @${senderNum}\n▸ Chat: ${context.isGroup ? 'Group' : 'DM'}\n▸ Sent to bot DM.`);
             await sendViewOnce(sock, botNumber, buffer, kind, media, caption, quotedSender ? [quotedSender] : []);
             await sock.sendMessage(chatId, {

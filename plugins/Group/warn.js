@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import store from '../../lib/lightweight_store.js';
+import { getSetting } from '../../lib/settingsStore.js';
 const MONGO_URL = process.env.MONGO_URL;
 const POSTGRES_URL = process.env.POSTGRES_URL;
 const MYSQL_URL = process.env.MYSQL_URL;
@@ -69,6 +70,7 @@ export default {
             }
             await new Promise(resolve => setTimeout(resolve, 1000));
             try {
+                const warnLimit = Number(getSetting(`warnLimit:${chatId}`, 3)) || 3;
                 const warnings = await getWarnings();
                 if (!warnings[chatId])
                     warnings[chatId] = {};
@@ -78,7 +80,7 @@ export default {
                 await saveWarnings(warnings);
                 const warningMessage = `*『 WARNING ALERT 』*\n\n` +
                     `👤 *Warned User:* @${userToWarn.split('@')[0]}\n` +
-                    `⚠️ *Warning Count:* ${warnings[chatId][userToWarn]}/3\n` +
+                    `⚠️ *Warning Count:* ${warnings[chatId][userToWarn]}/${warnLimit}\n` +
                     `👑 *Warned By:* @${senderId.split('@')[0]}\n` +
                     `🗄️ *Storage:* ${HAS_DB ? 'Database' : 'File System'}\n\n` +
                     `📅 *Date:* ${new Date().toLocaleString()}`;
@@ -87,13 +89,13 @@ export default {
                     mentions: [userToWarn, senderId],
                     ...channelInfo
                 });
-                if (warnings[chatId][userToWarn] >= 3) {
+                if (warnings[chatId][userToWarn] >= warnLimit) {
                     await new Promise(resolve => setTimeout(resolve, 1000));
                     await sock.groupParticipantsUpdate(chatId, [userToWarn], "remove");
                     delete warnings[chatId][userToWarn];
                     await saveWarnings(warnings);
                     const kickMessage = `*『 AUTO-KICK 』*\n\n` +
-                        `@${userToWarn.split('@')[0]} has been removed from the group after receiving 3 warnings! ⚠️`;
+                        `@${userToWarn.split('@')[0]} has been removed from the group after receiving ${warnLimit} warnings! ⚠️`;
                     await sock.sendMessage(chatId, {
                         text: kickMessage,
                         mentions: [userToWarn],

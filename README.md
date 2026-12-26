@@ -1,7 +1,7 @@
 <div align="center">
   <img src="reaper-xmd.jpg" width="240" alt="REAPER-XMD" />
 
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=42&pause=1200&color=F59E0B&center=true&vCenter=true&width=520&height=90&lines=REAPER-XMD;V3.2.0" alt="REAPER-XMD" />
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=42&pause=1200&color=F59E0B&center=true&vCenter=true&width=520&height=90&lines=REAPER-XMD;V3.3.0" alt="REAPER-XMD" />
 
   <sub><b>WHATSAPP BOT</b> &nbsp;•&nbsp; KENYA 🇰🇪 &nbsp;•&nbsp; POWERED BY AMON-BAILEYS</sub>
 
@@ -87,6 +87,13 @@ In the bot chat, use `.deploy` to see these steps again, and `.changelog` to see
 | `.autostatus on\|off` | Auto view and like statuses (also `.autolike`). |
 | `.setprefix`, `.mode`, `.setbotname` | Saved settings that stay after a restart. |
 | `.sudo add\|del\|list` | Manage sudo users. Only the linked number can do this. |
+| `.open` / `.close` | Open or close the group. Add a timer: `.open 10m`. |
+| `.promoteall` / `.demoteall` | Promote or demote all members/admins. |
+| `.rules`, `.setwarncount`, `.resetwarn` | Group rules and warning limit. |
+| `.powner`, `.tagadmins` | Promote the owner to admin; tag all admins. |
+| `.age`, `.bmi`, `.hash`, `.hex`, `.password`, `.shorten` | Small tools. |
+| `.advice`, `.catfact`, `.country`, `.base64decode` | Fun and info. |
+| `.coinflip`, `.slots`, `.guess` | Games. |
 | `.deploy`, `.changelog` | Deploy steps and update list. |
 
 ### 📁 Plugin folders

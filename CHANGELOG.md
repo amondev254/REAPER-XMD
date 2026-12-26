@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.3.0
+
+- **View-once, checked against AMON-XMD and KnightBot-Mini:**
+  - Arrival cache: the bot now saves view-once media by message id the moment it arrives. `.vv` and `.vv2` use this cache first, so they still work after WhatsApp strips the keys.
+  - Media download now retries 3 times (CDN timeouts).
+  - More formats: `imageMessageV1/V2`, `videoMessageV1/V2`, `audioMessageV1/V2`, `ptvMessage`, and media flagged `viewOnce: true`.
+  - Fallback order for `.vv` / `.vv2`: arrival cache -> keys in the quoted message -> stored message -> sender copy from `handleViewOnce`.
+  - New aliases for `.vv`: `readvo`, `readviewonce`, `read`. `.vv` now says when a quoted message is not view-once.
+  - `.antiviewonce` stays global (DMs + groups), saved in `data/settings.json`, and sends media + note to the linked number DM.
+- **Full LID mapping like AMON-XMD:** `lib/lidResolver.js` is now identical to AMON-XMD (plus the `session` folder). The message handler now also maps the quoted sender and all `mentionedJid` entries from `@lid` to phone numbers, and view-once captions show the phone number instead of the LID.
+- **New commands from AMON-XMD (23):**
+  - Group: `.promoteall` (`pall`), `.demoteall` (`dall`), `.open` / `.close` (with timer like `.open 10m`), `.tagadmins`, `.rules`, `.resetwarn`, `.setwarncount`. `.warn` now uses the saved warn limit.
+  - Owner: `.powner` (promote the linked owner to admin).
+  - General: `.advice`, `.catfact`, `.country`, `.support`, `.base64decode` (`unbase64`).
+  - Tools: `.age`, `.bmi`, `.hash`, `.hex`, `.password`, `.shorten`.
+  - Games: `.coinflip`, `.slots`, `.guess`.
+- Version bumped to 3.3.0.
+
 ## 3.2.0
 
 Closer to AMON-XMD: same menu style, core features, README layout and a new bot image.

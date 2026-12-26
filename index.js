@@ -33,6 +33,7 @@ import { loadSessionFromSources, markCurrentSessionDead } from './lib/sessionLoa
 import { resolveJidFromLid, resolveSenderJid, cachePair } from './lib/lidResolver.js';
 import { getSetting, setSetting } from './lib/settingsStore.js';
 import { setLinkedJid } from './lib/isOwner.js';
+import { cacheArrival } from './lib/viewOnce.js';
 
 // ============ Store ============
 store.readFromFile();
@@ -203,6 +204,8 @@ function installViewOnceWatcher(sock) {
         sock.viewOnceHandler = handleViewOnce(sock, {
             onViewOnce: async (result) => {
                 try {
+                    // Save the media on arrival so .vv / .vv2 work even if keys are missing later.
+                    cacheArrival(sock, result.key?.id || result.message?.key?.id, result.buffer, result.type, result.mimetype, result.caption);
                     if (!isAntiviewOnceOn()) return;
                     const rawBot = sock.user?.id || '';
                     if (!rawBot) return;
