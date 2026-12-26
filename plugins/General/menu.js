@@ -1,148 +1,150 @@
 import config from '../../config.js';
 import commandHandler from '../../lib/commandHandler.js';
+import store from '../../lib/lightweight_store.js';
 import { fakeSender } from '../../lib/messageConfig.js';
+import { cleanJid } from '../../lib/isOwner.js';
 import path from 'path';
 import fs from 'fs';
+
+const activeMenus = new Map();
+let listenerAttached = false;
 
 function getGreeting() {
     const now = new Date();
     const nairobiTime = new Date(now.toLocaleString('en-US', { timeZone: 'Africa/Nairobi' }));
-    const currentHour = nairobiTime.getHours();
-    if (currentHour >= 5 && currentHour < 12) return '🌅 Good morning';
-    if (currentHour >= 12 && currentHour < 17) return '☀️ Good afternoon';
-    if (currentHour >= 17 && currentHour < 20) return '🌆 Good evening';
+    const h = nairobiTime.getHours();
+    if (h >= 5 && h < 12) return '🌅 Good morning';
+    if (h >= 12 && h < 17) return '☀️ Good afternoon';
+    if (h >= 17 && h < 20) return '🌆 Good evening';
     return '🌙 Good night';
 }
 
-function getCurrentTime() {
-    const now = new Date();
-    return now.toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false,
-        timeZone: 'Africa/Nairobi'
-    });
+function footer() {
+    return `╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 ${config.botName} ・ AMON-BAILEYS`;
 }
 
-function getCurrentDate() {
-    const now = new Date();
-    return now.toLocaleDateString('en-US', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        timeZone: 'Africa/Nairobi'
-    });
+function categoryList() {
+    const cats = [...commandHandler.categories.keys()].sort();
+    return cats.map((cat, i) => ({ n: i + 1, cat, cmds: [...(commandHandler.categories.get(cat) || [])].sort() }));
 }
 
-function getRandomQuote() {
-    const quotes = [
-        "Dream big, work hard.",
-        "Stay humble, hustle hard.",
-        "Believe in yourself.",
-        "Success is earned, not given.",
-        "Actions speak louder than words.",
-        "The best is yet to come."
-    ];
-    return quotes[Math.floor(Math.random() * quotes.length)];
+function categoryText(entry, prefix) {
+    return `╭❖✦〔 ${entry.cat.toUpperCase()} ᴍᴇɴᴜ 〕✦❖\n` +
+        entry.cmds.map(c => `▸ ${prefix}${c}`).join('\n') +
+        `\n${footer()}`;
+}
+
+async function mainMenuText(sock, message, context) {
+    const prefix = context.prefix || config.prefixes?.[0] || '.';
+    const senderId = context.senderId || message.key.participant || message.key.remoteJid;
+    const senderNum = cleanJid(senderId) || 'user';
+    let mode = 'public';
+    try { mode = await store.getBotMode(); } catch { /* ignore */ }
+    const cats = categoryList();
+    return `╭❖✦〔 ᴍᴇɴᴜ 〕✦❖\n` +
+        `▸ \n` +
+        `▸ ${getGreeting()}, @${senderNum}\n` +
+        `▸ \n` +
+        `▸ Bot: ${config.botName}\n` +
+        `▸ Prefix: ${prefix}\n` +
+        `▸ Mode: ${mode}\n` +
+        `▸ Library: ${config.library || 'AMON-BAILEYS'}\n` +
+        `▸ Version: ${config.version}\n` +
+        `▸ Total Commands: ${commandHandler.commands.size}\n` +
+        `▸ \n` +
+        `▸ Reply with a number:\n` +
+        cats.map(c => `▸ ${c.n}. ${c.cat.toUpperCase()}`).join('\n') + '\n' +
+        footer();
+}
+
+function attachMenuListener(sock) {
+    if (listenerAttached || !sock?.ev?.on) return;
+    listenerAttached = true;
+    sock.ev.on('messages.upsert', async ({ messages, type }) => {
+        if (type !== 'notify') return;
+        for (const m of messages || []) {
+            try {
+                if (!m?.message || m.key?.fromMe) continue;
+                const chatId = m.key.remoteJid;
+                const senderId = m.key.participant || m.key.remoteJid;
+                const key = `${chatId}:${cleanJid(senderId)}`;
+                const session = activeMenus.get(key);
+                if (!session || Date.now() > session.expires) continue;
+                const text = (m.message.conversation || m.message.extendedTextMessage?.text || '').trim();
+                if (!/^\d{1,2}$/.test(text)) continue;
+                const n = Number(text);
+                const prefix = session.prefix || config.prefixes?.[0] || '.';
+                if (n === 0) {
+                    const menuText = await mainMenuText(sock, m, { senderId, prefix });
+                    session.expires = Date.now() + 3 * 60 * 1000;
+                    const img = path.join(process.cwd(), 'assets/reaper-xmd.jpg');
+                    if (fs.existsSync(img)) {
+                        await sock.sendMessage(chatId, { image: { url: img }, caption: menuText, mentions: [senderId] }, { quoted: m });
+                    } else {
+                        await sock.sendMessage(chatId, { text: menuText, mentions: [senderId] }, { quoted: m });
+                    }
+                    continue;
+                }
+                const cats = categoryList();
+                const entry = cats.find(c => c.n === n);
+                if (!entry) continue;
+                activeMenus.delete(key);
+                await sock.sendMessage(chatId, { text: categoryText(entry, prefix), mentions: [senderId] }, { quoted: m });
+            }
+            catch { /* ignore */ }
+        }
+    });
 }
 
 export default {
     command: 'menu',
     aliases: ['help', 'commands'],
     category: 'general',
-    description: 'Show all commands',
-    usage: '.menu [command]',
+    description: 'Interactive menu by category. Reply with a number to open a category.',
+    usage: '.menu [category|command]',
     isPrefixless: false,
     handler: async (sock, message, args, context) => {
-        const { chatId, prefix: contextPrefix } = context;
-        const prefix = contextPrefix || config.prefixes[0];
-        const imagePath = path.join(process.cwd(), 'assets/thumb.png');
-        
-        // If a command name is provided, show detailed info
-        if (args.length) {
-            const searchTerm = args[0].toLowerCase();
-            let cmd = commandHandler.commands.get(searchTerm);
-            if (!cmd && commandHandler.aliases.has(searchTerm)) {
-                const mainCommand = commandHandler.aliases.get(searchTerm);
-                cmd = commandHandler.commands.get(mainCommand);
+        const chatId = context.chatId || message.key.remoteJid;
+        const senderId = context.senderId || message.key.participant || chatId;
+        const prefix = context.prefix || config.prefixes?.[0] || '.';
+        const imagePath = path.join(process.cwd(), 'assets/reaper-xmd.jpg');
+
+        try {
+            if (args.length) {
+                const term = args.join(' ').toLowerCase().trim();
+                const cats = categoryList();
+                const catEntry = cats.find(c => c.cat === term || c.cat.toLowerCase() === term);
+                if (catEntry) {
+                    return await sock.sendMessage(chatId, { text: categoryText(catEntry, prefix), mentions: [senderId] }, { quoted: fakeSender });
+                }
+                let cmd = commandHandler.commands.get(term);
+                if (!cmd && commandHandler.aliases.has(term)) {
+                    cmd = commandHandler.commands.get(commandHandler.aliases.get(term));
+                }
+                if (!cmd) {
+                    await sock.sendMessage(chatId, { text: `❌ Command or category "${args[0]}" not found.\nUse ${prefix}menu to see all.` }, { quoted: fakeSender });
+                    return;
+                }
+                const text = `╭❖✦〔 ${cmd.command.toUpperCase()} 〕✦❖\n` +
+                    `▸ ${cmd.description || 'No description'}\n` +
+                    `▸ Usage: ${cmd.usage || prefix + cmd.command}\n` +
+                    `▸ Aliases: ${cmd.aliases?.length ? cmd.aliases.join(', ') : 'None'}\n` +
+                    `▸ Category: ${cmd.category || 'general'}\n` +
+                    footer();
+                return await sock.sendMessage(chatId, { text }, { quoted: fakeSender });
             }
-            
-            if (!cmd) {
-                await sock.sendMessage(chatId, {
-                    text: `❌ Command "${args[0]}" not found.\n\nUse ${prefix}menu to see all commands.`
-                }, { quoted: fakeSender });
-                return;
-            }
-            
-            const text = `╭━━━━━━━━━━━━━━⬣\n` +
-                        `┃ 📌 ${cmd.command.toUpperCase()}\n` +
-                        `┃\n` +
-                        `┃ ${cmd.description || 'No description'}\n` +
-                        `┃\n` +
-                        `┃ Usage: ${cmd.usage || prefix + cmd.command}\n` +
-                        `┃\n` +
-                        `┃ Aliases: ${cmd.aliases ? cmd.aliases.join(', ') : 'None'}\n` +
-                        `┃ Category: ${cmd.category || 'General'}\n` +
-                        `╰━━━━━━━━━━━━━━⬣`;
-            
+
+            attachMenuListener(sock);
+            activeMenus.set(`${chatId}:${cleanJid(senderId)}`, { expires: Date.now() + 3 * 60 * 1000, prefix });
+            const menuText = await mainMenuText(sock, message, { ...context, senderId, prefix });
             if (fs.existsSync(imagePath)) {
-                await sock.sendMessage(chatId, {
-                    image: { url: imagePath },
-                    caption: text
-                }, { quoted: fakeSender });
+                await sock.sendMessage(chatId, { image: { url: imagePath }, caption: menuText, mentions: [senderId] }, { quoted: fakeSender });
             } else {
-                await sock.sendMessage(chatId, { text }, { quoted: fakeSender });
+                await sock.sendMessage(chatId, { text: menuText, mentions: [senderId] }, { quoted: fakeSender });
             }
-            return;
-        }
-        
-        // Main menu
-        const greeting = getGreeting();
-        const currentTime = getCurrentTime();
-        const currentDate = getCurrentDate();
-        const randomQuote = getRandomQuote();
-        const pushName = message?.pushName || 'User';
-        
-        let menuText = `${greeting}, ${pushName}!\n\n`;
-        menuText += `✨ "${randomQuote}" ✨\n\n`;
-        
-        menuText += `╭━━━ ⟮ ${config.botName} ⟯━━━━━━┈⊷\n`;
-        menuText += `┃╭──────────────\n`;
-        menuText += `┃│ Commander: ${pushName}\n`;
-        menuText += `┃│ Plugins: ${commandHandler.commands.size}\n`;
-        menuText += `┃│ Time: ${currentTime}\n`;
-        menuText += `┃│ Date: ${currentDate}\n`;
-        menuText += `┃│ Prefix: ${prefix}\n`;
-        menuText += `┃│ Library: ${config.library || 'AMON-BAILEYS'}\n`;
-        menuText += `┃│ Version: ${config.version || '3.0.0'}\n`;
-        menuText += `┃╰──────────────\n`;
-        menuText += `╰━━━━━━━━━━━━━━━━━━┈⊷\n\n`;
-        menuText += `━━━━━━━━━━━━━━━━━━━━\n`;
-        
-        // Commands by category
-        const categories = commandHandler.categories;
-        const categoryEntries = categories instanceof Map ? [...categories.entries()] : Object.entries(categories);
-        
-        for (const [cat, cmds] of categoryEntries) {
-            menuText += ` ╭─────「 ${cat.toUpperCase()} 」───┈⊷ \n`;
-            const sortedCmds = Array.isArray(cmds) ? cmds.sort() : cmds;
-            for (const cmd of sortedCmds) {
-                menuText += ` ││◦➛  ${cmd}\n`;
-            }
-            menuText += ` ╰──────────────┈⊷ \n`;
-        }
-        
-        menuText += `\n━━━━━━━━━━━━━━━━━━━━\n`;
-        menuText += `💡 Tip: Use ${prefix}help <command> for details.`;
-        
-        if (fs.existsSync(imagePath)) {
-            await sock.sendMessage(chatId, {
-                image: { url: imagePath },
-                caption: menuText
-            }, { quoted: fakeSender });
-        } else {
-            await sock.sendMessage(chatId, { text: menuText }, { quoted: fakeSender });
+        } catch (error) {
+            console.error('Menu error:', error);
+            await sock.sendMessage(chatId, { text: `❌ Menu failed: ${error.message}` }, { quoted: message });
         }
     }
 };

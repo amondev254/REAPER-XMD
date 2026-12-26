@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.2.0
+
+Closer to AMON-XMD: same menu style, core features, README layout and a new bot image.
+
+- **New bot image:** added `reaper-xmd.jpg` (README) and `assets/reaper-xmd.jpg` (menu image).
+- **AMON-XMD style menu:** `.menu` is now interactive like AMON-XMD. It shows a numbered category list; reply with a number to open that category. `.menu <category>` and `.menu <command>` still work. New `.fullmenu` lists every command by category. `.ownermenu` uses the same box style.
+- **Auto AI:** new `.autoai on|off` (aliases `groqai`, `aibot`, `autogpt`). It answers all DMs, and in groups it answers when someone mentions or quotes the bot. It uses the same provider chain as the other AI commands (`GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, Pollinations).
+- **AFK:** new `.afk [reason]` (aliases `away`, `brb`). The bot tells people who mention or quote an AFK user, and welcomes the user back when they talk again. Saved in `data/settings.json`.
+- **Autolike alias:** `.autostatus` now also answers to `.autolike`, like AMON-XMD.
+- **README:** new AMON-XMD style layout with the new bot image, badges, feature table and command list.
+- Version bumped to 3.2.0.
+
 ## 3.1.0
 
 - **View-once like AMON-XMD:** the watcher now uses `handleViewOnce` from AMON-BAILEYS. It catches view-once photos, videos and voice notes in DMs and groups, recovers media without keys from the sender copy, and sends the note + media to the owner DM (the linked number). `.vv` and `.vv2` also use the saved sender copy as a fallback.

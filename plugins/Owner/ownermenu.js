@@ -26,9 +26,9 @@ export default {
                 catch { /* skip */ }
             }
             const prefix = (context.config?.prefixes?.[0]) || '.';
-            const body = names.map(n => `┃ ▸ ${prefix}${n}`).join('\n');
+            const body = names.map(n => `▸ ${prefix}${n}`).join('\n');
             await sock.sendMessage(chatId, {
-                text: `╭━━━ ⟮ ⚡ ${config.botName} ⟯━━━━━━┈⊷\n┃ *OWNER MENU*\n┃ Commands: ${names.length}\n┃╭──────────────\n${body}\n┃╰──────────────\n╰━━━━━━━━━━━━━━━━━━┈⊷`
+                text: `╭❖✦〔 ᴏᴡɴᴇʀ ᴍᴇɴᴜ 〕✦❖\n▸ Bot: ${config.botName}\n▸ Prefix: ${prefix}\n▸ Commands: ${names.length}\n▸ \n${body}\n╰✦❖━━━━━━━━━━━━━━━\n> ©𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐁𝐲 ${config.botName} ・ AMON-BAILEYS`
             }, { quoted: message });
         }
         catch (error) {

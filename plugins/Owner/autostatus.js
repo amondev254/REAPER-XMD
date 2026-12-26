@@ -164,7 +164,7 @@ async function handleStatusUpdate(sock, status) {
 }
 export default {
     command: 'autostatus',
-    aliases: ['autoview', 'statusview'],
+    aliases: ['autoview', 'statusview', 'autolike'],
     category: 'owner',
     description: 'Automatically view and react to WhatsApp statuses',
     usage: '.autostatus <on|off|react on|react off>',

@@ -12,7 +12,7 @@ if (!settings) {
     process.exit(1);
 }
 
-const VERSION = '3.1.0';
+const VERSION = '3.2.0';
 
 // Saved settings override env defaults
 const savedPrefixes = parsePrefixes(getSetting('prefixes', null));
